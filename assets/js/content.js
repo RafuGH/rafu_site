@@ -52,6 +52,7 @@ window.RAFU_CONTENT = {
    * 日付が2週間以内のものには自動で「NEW」が付きます
    */
   news: [
+    { date: "2026-12-20", tag: "更新",     title: "締切を自動で知らせるアプリ「締切教官」の配布を始めました", url: "downloads.html#simekiri-kyokan" },
     { date: "2026-11-10", tag: "更新",     title: "ゲームソフト「寒がりマジロ」のPVを公開しました", url: "downloads.html#samugari-majiro" },
     { date: "2026-11-10", tag: "更新",     title: "「よくばりカブト」のWindows版を配布開始。「寒がりマジロ」とあわせてコントローラーに対応しました", url: "downloads.html#yokubari-kabuto" },
     { date: "2026-11-10", tag: "更新",     title: "ゲームソフト「よくばりカブト」のPVを公開しました", url: "downloads.html#yokubari-kabuto" },
@@ -291,6 +292,8 @@ window.RAFU_CONTENT = {
    * 配布物（ダウンロードページ downloads.html に並びます）
    * games … トップの「ゲームソフト」の欄にカードで並ぶ（押すとダウンロードページのその作品へ。先頭はピックアップにも出る）
    * works … トップの「Minecraft」の欄のカードにも出ます
+   * apps  … ゲーム以外のソフト（ダウンロードページの「アプリ」のタブ）。書き方は games と同じ。
+   *         info に requires（動作環境）も書ける。engine は「使用技術」として出る
    *
    * id        … ページのURLに使う名前（半角英数字とハイフン。例: downloads.html#clear-xp ）
    * series    … 「第一弾」などのラベル（なくてもOK）
@@ -519,6 +522,76 @@ window.RAFU_CONTENT = {
         ],
       },
       links: [{ label: "unityroom の作品ページ", url: "https://unityroom.com/games/yukikorokorokoro" }],
+    },
+  ],
+
+  apps: [
+    {
+      id: "simekiri-kyokan",
+      title: "締切教官",
+      cat: "締切通知ツール",
+      tags: ["締切", "タスク管理", "チーム作業", "Excel", "Googleスプレッドシート", "Discord", "Slack", "Teams", "Windows", "Python"],
+      catch: "Excelの締切を、Discordで自動通知。",
+      text: "Excelやスプレッドシートで管理している作業の締切を、担当者にメンション付きでDiscordなどへ自動で知らせるWindowsアプリ。",
+      about: "チーム制作で「締切を忘れてた！」をなくすために作った、締切の見張り役アプリです。\n" +
+        "Excel（またはGoogleスプレッドシート）の作業リストを読み取って、締切が近い作業を担当者ごとにメンション付きで通知します。作業リストは画像にして送るので、ひと目で分かります。\n" +
+        "【締切の◯日前に通知】\n" +
+        "何日前から知らせるか（0〜60日）と、送る時刻・頻度を決めるだけ。あとはWindowsのタスクスケジューラが毎日自動で送ってくれます。アプリを閉じていても大丈夫（PCの電源は入れておいてください）。\n" +
+        "【いろいろなチャットに対応】\n" +
+        "Discord・Slack・Teams・Chatwork・Google Chat のWebhookに送れます。\n" +
+        "【確認待ちはレビュアーへ】\n" +
+        "進捗が「確認待ち」になった作業は、担当者ではなくレビュアーに知らせます。\n" +
+        "【提出フォルダの見張り】\n" +
+        "OneDrive・Teamsの同期フォルダや Google Drive のフォルダにファイルが提出されたら通知します。\n" +
+        "【教官をいくつでも】\n" +
+        "チームや個人ごとに「教官」を作って、管理画面から編集・削除・今すぐ実行ができます。ライト／ダークの切り替えや、起動時の自動アップデートつき。",
+      image: "assets/img/apps/simekiri-key.webp",
+      iconImage: "assets/img/apps/simekiri-icon.webp",
+      shots: [
+        "assets/img/apps/simekiri-settings.webp",
+        "assets/img/apps/simekiri-manager.webp",
+        "assets/img/apps/simekiri-features.webp",
+      ],
+      points: [
+        { title: "自動で通知", text: "締切の◯日前から、決めた時刻に毎日お知らせ" },
+        { title: "メンション付き", text: "担当者ごとに、作業リストの画像を添えて送る" },
+        { title: "提出も見張る", text: "フォルダにファイルが置かれたら通知" },
+      ],
+      info: {
+        requires: "Windows 10 / 11（64bit）。インストールに管理者権限が必要",
+        lang: "日本語",
+        price: "無料",
+        engine: "Python / PyQt6",
+        size: "約63MB（インストーラー）",
+        release: "2026-02-25",
+      },
+      versions: [
+        { platform: "windows", label: "最新版", version: "3.5", file: "https://github.com/RafuGH/SimekiriKyokan/releases/download/v3.5/SimekiriKyokan_Setup_v3.5.exe", fileName: "SimekiriKyokan_Setup_v3.5.exe", size: "63MB", date: "2026-10-04", note: "インストール後は、起動時に新しい版を自動でお知らせします" },
+      ],
+      updates: [
+        { version: "3.5", date: "2026-10-04", title: "Googleの再認可と、提出フォルダの見張りを10分ごとに",
+          notes: ["Googleの認可が切れたときや権限が足りないときに分かるように", "提出フォルダの見張りを10分ごとの定期チェックに変更"] },
+        { version: "3.4", date: "2026-10-04", title: "タスク登録のあと管理画面が開けない問題を修正" },
+        { version: "3.3", date: "2026-10-04", title: "終了日が過去のときのエラーを事前にお知らせ",
+          notes: ["終了日が過去のときのタスク登録エラーを、登録の前に見つけるように", "管理者側で登録に失敗したときはダイアログで表示"] },
+        { version: "3.2", date: "2026-10-03", title: "Driveから選ぶときと管理画面の不具合を修正",
+          notes: ["Driveから選べないことがある問題と、管理画面が落ちる問題を修正", "マニュアルをウィンドウで表示するように統一"] },
+        { version: "3.1", date: "2026-09-26", title: "「?」ボタンで説明書の該当ページを表示",
+          notes: ["各項目の「?」で説明書の該当ページを画像で表示", "説明書をv3.0の機能に合わせて更新", "メンションの＋／－ボタンの文字が出ない問題と、管理画面のボタンが切れる問題を修正"] },
+      ],
+      howtoTitle: "使い方",
+      howto: [
+        "「ダウンロード」を押して SimekiriKyokan_Setup_v3.5.exe を保存し、実行してインストール",
+        "「WindowsによってPCが保護されました」と出たら「詳細情報」→「実行」",
+        "スタートメニューの「締切教官」を起動して、専用のExcel（作業リスト）を作る",
+        "通知先のWebhook URLと「何日前から知らせるか」を入れて「新規作成」で登録",
+        "くわしくは画面右上の「マニュアル」か、各項目の「?」ボタンで",
+      ],
+      developer: "Rafixel",
+      links: [
+        { label: "説明書（PDF）", url: "https://github.com/RafuGH/SimekiriKyokan/blob/main/assets/SimekiriKyokan_Manual.pdf" },
+        { label: "GitHub のリリース（すべての版）", url: "https://github.com/RafuGH/SimekiriKyokan/releases" },
+      ],
     },
   ],
 

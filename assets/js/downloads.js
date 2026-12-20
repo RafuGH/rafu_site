@@ -33,17 +33,19 @@
     return list.length ? list.sort(verCmp).map((x) => ({ ...v, label: x, range: v.label })) : [v];
   };
 
-  /* ゲームソフトとMinecraftの配布物を1つの一覧にまとめる（中身は content.js の games と works） */
+  /* ゲームソフト・アプリ・Minecraftの配布物を1つの一覧にまとめる（中身は content.js の games と apps と works） */
+  const soft = (kind, fallback) => (g) => ({
+    ...g,
+    kind,
+    cat: g.cat || fallback,
+    icon: g.icon || kind,
+    color: g.color || '#e5121b',
+    text: g.text || g.catch || '',
+    pv: g.pv || g.trailer || '',
+  });
   const items = [
-    ...(C.games || []).map((g) => ({
-      ...g,
-      kind: 'game',
-      cat: g.cat || 'ゲーム',
-      icon: g.icon || 'game',
-      color: g.color || '#e5121b',
-      text: g.text || g.catch || '',
-      pv: g.pv || g.trailer || '',
-    })),
+    ...(C.games || []).map(soft('game', 'ゲーム')),
+    ...(C.apps || []).map(soft('app', 'ツール')),
     ...(C.works || []).map((w) => ({ ...w, kind: 'mc', color: w.color || '#1f9d4c' })),
   ].filter((it) => it.id).map((it) => {
     const vers = (it.versions || []).filter(Boolean).map((v) => ({ ...v, version: bareVer(v.version) }));
@@ -56,12 +58,15 @@
   });
   const byId = (id) => items.find((it) => it.id === id);
 
-  const TYPE = { mc: 'MINECRAFT', game: 'GAME' };
+  const TYPE = { mc: 'MINECRAFT', game: 'GAME', app: 'APP' };
   const TABS = [
     { key: 'all', label: 'すべて' },
     { key: 'mc', label: 'Minecraft' },
     { key: 'game', label: 'ゲームソフト' },
+    { key: 'app', label: 'アプリ' },
   ];
+  /* 対応機種で選ぶもの（ゲームソフトとアプリ） */
+  const isSoft = (kind) => kind === 'game' || kind === 'app';
   const narrow = matchMedia('(max-width: 900px)');
   const tabsEl = $('#inv-tabs');
   const filtersEl = $('#inv-filters');
@@ -115,16 +120,21 @@
     type: { tab: 'mc', label: '種類', opts: uniq(mcItems.map((it) => it.cat)).map((v) => [v, v]) },
     loader: { tab: 'mc', label: 'ローダー', opts: uniq(mcItems.flatMap((it) => it.vers.map((v) => v.loader))).map((v) => [v, v]) },
     platform: {
-      tab: 'game',
+      tab: ['game', 'app'],
       label: '対応機種',
       opts: (() => {
-        const ks = uniq(items.filter((it) => it.kind === 'game').flatMap(platforms));
+        const ks = uniq(items.filter((it) => isSoft(it.kind)).flatMap(platforms));
         return [...Object.keys(OS).filter((k) => ks.includes(k)), ...ks.filter((k) => !OS[k])].map((k) => [k, osInfo(k).name]);
       })(),
     },
   };
   const SORTS = [['pick', 'おすすめ順'], ['new', '新しい順'], ['name', '名前順']];
-  const shown = (key) => FILTERS[key].tab === state.tab && FILTERS[key].opts.length > 1;
+  const onTab = (key, tab) => [].concat(FILTERS[key].tab).includes(tab);
+  /* 対応機種は、いま選んでいるタブの作品にある機種だけを出す */
+  const optsOf = (key) => (key === 'platform'
+    ? FILTERS.platform.opts.filter(([k]) => items.some((it) => it.kind === state.tab && platforms(it).includes(k)))
+    : FILTERS[key].opts);
+  const shown = (key) => onTab(key, state.tab) && optsOf(key).length > 1;
 
   const norm = (s) => String(s || '').normalize('NFKC').toLowerCase();
   const hay = (it) => norm([
@@ -141,7 +151,7 @@
       if (state.type && it.cat !== state.type) return false;
       if ((state.mc || state.loader) && !it.vers.some((v) => (!state.mc || v.label === state.mc) && (!state.loader || v.loader === state.loader))) return false;
     }
-    if (state.tab === 'game' && state.platform && !it.vers.some((v) => osOf(v.platform) === state.platform)) return false;
+    if (isSoft(state.tab) && state.platform && !it.vers.some((v) => osOf(v.platform) === state.platform)) return false;
     return true;
   };
   const newest = (it) => it.updated || it.vers.map((v) => v.date).filter(Boolean).sort().pop() || '';
@@ -159,7 +169,7 @@
     </label>`;
   const renderFilters = () => {
     filtersEl.innerHTML = Object.keys(FILTERS).filter(shown)
-      .map((k) => selHtml(k, FILTERS[k].label, [['', 'すべて'], ...FILTERS[k].opts], state[k])).join('')
+      .map((k) => selHtml(k, FILTERS[k].label, [['', 'すべて'], ...optsOf(k)], state[k])).join('')
       + selHtml('sort', '並び順', SORTS, state.sort);
     $$('select', filtersEl).forEach((s) => s.addEventListener('change', () => {
       state[s.dataset.f] = s.value;
@@ -294,7 +304,7 @@
     const want = {
       label: state.tab === 'mc' ? state.mc : '',
       loader: state.tab === 'mc' ? state.loader : '',
-      platform: state.tab === 'game' && state.platform ? state.platform : first ? myOs : '',
+      platform: isSoft(state.tab) && state.platform ? state.platform : first ? myOs : '',
     };
     const keys = Object.keys(want).filter((d) => want[d]);
     const fit = (v) => keys.every((d) => val(v, d) === want[d]);
@@ -413,21 +423,23 @@
       </div>`;
   };
 
-  /* ゲームソフトの「詳細情報」（content.js の info に書いたものと、versions・team から分かるもの。空の項目は出さない） */
+  /* ゲームソフトとアプリの「詳細情報」（content.js の info に書いたものと、versions・team から分かるもの。空の項目は出さない） */
   const infoRows = (it) => {
     const i = it.info || {};
     const members = ((it.team && it.team.members) || []).filter((m) => m && m.name);
     const release = i.release || it.vers.map((v) => v.date).filter(Boolean).sort()[0] || '';
+    const app = it.kind === 'app';
     return [
-      ['ジャンル', it.cat],
+      [app ? '種類' : 'ジャンル', it.cat],
       ['対応機種', i.platforms || platforms(it).map((k) => osInfo(k).name).join('・')],
+      ['動作環境', i.requires],
       ['プレイ人数', i.players],
       ['操作', i.controls],
       ['プレイ時間', i.playtime],
       ['対応言語', i.lang],
       ['価格', i.price],
       ['必要な容量', i.size || uniq(it.vers.map((v) => v.size)).join(' / ')],
-      ['使用エンジン', i.engine],
+      [app ? '使用技術' : '使用エンジン', i.engine],
       ['制作', [it.developer, it.team ? `チーム「${it.title}」${members.length ? `（${members.length}人）` : ''}` : ''].filter(Boolean).join(' × ')],
       ['公開日', release && fmtDate(release)],
     ].filter(([, v]) => v);
@@ -476,8 +488,8 @@
       </div>` : '';
     const links = (it.links || []).filter((l) => l && l.url).map((l) => `<p class="dt-alt dt-link"><i class="px" data-px="globe"></i><span>${esc(l.label || l.url)}</span><a href="${esc(l.url)}" target="_blank" rel="noopener" data-sfx>開く ↗</a></p>`).join('');
     /* 関連タグ（押すとその言葉で一覧を絞り込む）と詳細情報の表。ゲームソフトだけ */
-    const tags = it.kind === 'game' ? uniq([it.cat, ...(it.tags || [])]) : [];
-    const rows = it.kind === 'game' ? infoRows(it) : [];
+    const tags = isSoft(it.kind) ? uniq([it.cat, ...(it.tags || [])]) : [];
+    const rows = isSoft(it.kind) ? infoRows(it) : [];
     const infoBox = tags.length || rows.length ? `
       <div class="dt-info">
         ${tags.length ? `
@@ -613,7 +625,7 @@
     state.tab = qs.get('tab');
     Object.keys(FILTERS).forEach((k) => {
       const v = qs.get(k);
-      if (v && FILTERS[k].tab === state.tab && FILTERS[k].opts.some(([o]) => o === v)) state[k] = v;
+      if (v && onTab(k, state.tab) && FILTERS[k].opts.some(([o]) => o === v)) state[k] = v;
     });
   }
   if (qs.get('q')) {
