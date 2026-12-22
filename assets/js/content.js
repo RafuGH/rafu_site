@@ -52,6 +52,7 @@ window.RAFU_CONTENT = {
    * 日付が2週間以内のものには自動で「NEW」が付きます
    */
   news: [
+    { date: "2026-12-22", tag: "更新",     title: "寒がりマジロ v1.2.3を公開しました（ゲーム内のBGMを変更）", url: "downloads.html#samugari-majiro" },
     { date: "2026-12-20", tag: "更新",     title: "締切を自動で知らせるアプリ「締切教官」の配布を始めました", url: "downloads.html#simekiri-kyokan" },
     { date: "2026-11-10", tag: "更新",     title: "ゲームソフト「寒がりマジロ」のPVを公開しました", url: "downloads.html#samugari-majiro" },
     { date: "2026-11-10", tag: "更新",     title: "「よくばりカブト」のWindows版を配布開始。「寒がりマジロ」とあわせてコントローラーに対応しました", url: "downloads.html#yokubari-kabuto" },
@@ -370,10 +371,10 @@ window.RAFU_CONTENT = {
         { title: "準備して一気に回収", text: "潜って仕込み、雪雲で結晶にして、まとめて割ってコンボ" },
         { title: "やりこみ", text: "実績（コレクション）・コスチューム着せかえ・ランク" },
       ],
-      info: { players: "1人", controls: "キーボード・マウス / コントローラー（Xbox・Switch・PlayStation） / スマホ（ブラウザ版。タップとスワイプ）", playtime: "10分くらい（1プレイ90秒）", lang: "日本語", price: "無料", engine: "Unity", size: "約490MB（Windows版）", release: "2026-09-24" },
+      info: { players: "1人", controls: "キーボード・マウス / コントローラー（Xbox・Switch・PlayStation） / スマホ（ブラウザ版。タップとスワイプ）", playtime: "10分くらい（1プレイ90秒）", lang: "日本語", price: "無料", engine: "Unity", size: "約500MB（Windows版）", release: "2026-09-24" },
       versions: [
-        { platform: "windows", label: "最新版", version: "1.2.2", file: "https://github.com/RafuGH/Majiro-Releases/releases/download/v1.2.2/SamugariMajiro_v1.2.2_Windows.zip", fileName: "SamugariMajiro_v1.2.2_Windows.zip", size: "110MB", date: "2026-11-07" },
-        { platform: "web", label: "ブラウザ版", file: "https://unityroom.com/games/samugarimajiro", date: "2026-11-07", note: "スマホでも遊べます（タップとスワイプ）。PCがおすすめ" },
+        { platform: "windows", label: "最新版", version: "1.2.3", file: "https://github.com/RafuGH/Majiro-Releases/releases/download/v1.2.3/SamugariMajiro_v1.2.3_Windows.zip", fileName: "SamugariMajiro_v1.2.3_Windows.zip", size: "115MB", date: "2026-12-22" },
+        { platform: "web", label: "ブラウザ版", file: "https://unityroom.com/games/samugarimajiro", date: "2026-12-22", note: "スマホでも遊べます（タップとスワイプ）。PCがおすすめ" },
       ],
       howtoTitle: "遊び方",
       howto: [
@@ -397,7 +398,7 @@ window.RAFU_CONTENT = {
         ],
       },
       credits: [
-        "BGM：Pixabay（Slap that Bass、Funk Groove Soul、Bassline Thunder、Feel Good Adventure、Loose and lazy blues、Funk Music Theme）",
+        "BGM：OpenTracks（Slap A Go Go・Thumping Skip・Slap Beer／MFP【Marron Fields Production】、Roll Crash／かずち、おとなのせかいってこわい／んぃん、Cool Groove／Make a field Music）",
         "トゥーンシェーダー：Flexible Cel Shader",
         "効果音：Pixabay（Rolling Thunder、20_Erdbeben、Collect Item、Retro SFX small explosion、metal beaten SFX、Funny Boing、Flexatone Wobble、Heavy Body Fall、Bitter Cold Wind、Rock destroy、Get Coin、Big Cinematic Whoosh Sound Effect、Animated Cartoon Explosion Impact、Football_referee、Soft Transition、065391_drumroll.wav、Boom 2d (snare crash)、Pop!、New Notification 041、Jolly Beat Success Fanfare Trumpets）",
       ],
